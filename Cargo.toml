@@ -1,0 +1,16 @@
+[package]
+name = "cursor-rs"
+version = "0.1.0"
+edition = "2024"
+description = "Procedural Windows system cursor (.cur / .ani) generator and applier with GUI"
+
+[dependencies]
+eframe = "0.31"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_Console",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_WindowsAndMessaging",
+] }
