@@ -201,7 +201,7 @@ fn sample_neon_arrow(u: f32, v: f32, accent: Rgb, phase: f32) -> [f32; 4] {
     // so the outer neon halo (radius <= 0.14) fits completely inside [0, 1]^2.
     const POLY: &[(f32, f32)] = &[
         (ARROW_TIP, ARROW_TIP),
-        (0.318, 0.839),
+        (0.320, 0.839),
         (0.469, 0.587),
         (0.755, 0.486),
     ];
