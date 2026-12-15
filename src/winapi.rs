@@ -46,12 +46,12 @@ mod imp {
             path.to_path_buf()
         } else {
             std::env::current_dir()
-                .map_err(|e| format!("Не удалось получить текущую директорию: {e}"))?
+                .map_err(|e| format!("Failed to get current directory: {e}"))?
                 .join(path)
         };
 
         if !abs_path.exists() {
-            return Err(format!("Файл курсора не найден: {}", abs_path.display()));
+            return Err(format!("Cursor file not found: {}", abs_path.display()));
         }
 
         let wide_path = to_wide_null(abs_path.as_os_str());
@@ -68,7 +68,7 @@ mod imp {
             if hcur.is_null() {
                 let err = unsafe { GetLastError() };
                 return Err(format!(
-                    "LoadCursorFromFileW не смог загрузить '{}' (Win32 error {err})",
+                    "LoadCursorFromFileW failed to load '{}' (Win32 error {err})",
                     abs_path.display()
                 ));
             }
@@ -78,7 +78,7 @@ mod imp {
                 let err = unsafe { GetLastError() };
                 unsafe { DestroyCursor(hcur) };
                 return Err(format!(
-                    "SetSystemCursor не смог установить курсор ID={cursor_id} (Win32 error {err})"
+                    "SetSystemCursor failed for cursor ID={cursor_id} (Win32 error {err})"
                 ));
             }
         }
@@ -92,7 +92,7 @@ mod imp {
         if ok == FALSE {
             let err = unsafe { GetLastError() };
             return Err(format!(
-                "SystemParametersInfoW(SPI_SETCURSORS) завершился ошибкой (Win32 error {err})"
+                "SystemParametersInfoW(SPI_SETCURSORS) failed (Win32 error {err})"
             ));
         }
         Ok(())
@@ -186,11 +186,11 @@ mod imp {
     use std::path::{Path, PathBuf};
 
     pub fn apply_cursor_file(_path: &Path, _all_roles: bool) -> Result<(), String> {
-        Err("Замена системного курсора через WinAPI поддерживается только на Windows.".into())
+        Err("Replacing the system cursor via WinAPI is only supported on Windows.".into())
     }
 
     pub fn restore_system_cursors() -> Result<(), String> {
-        Err("Восстановление системного курсора поддерживается только на Windows.".into())
+        Err("Restoring the system cursor is only supported on Windows.".into())
     }
 
     pub fn install_ctrlc_restore_handler() {}

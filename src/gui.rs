@@ -13,13 +13,13 @@ use crate::render::{CursorStyle, Rgb, render_animation, render_frame};
 use crate::winapi;
 
 const COLOR_SWATCHES: &[(&str, [f32; 3])] = &[
-    ("Циан", [0.0, 0.90, 1.0]),
-    ("Неон", [1.0, 0.18, 0.58]),
-    ("Лайм", [0.0, 1.0, 0.53]),
-    ("Фиолет", [0.68, 0.35, 1.0]),
-    ("Золото", [1.0, 0.78, 0.15]),
-    ("Красный", [1.0, 0.24, 0.24]),
-    ("Белый", [1.0, 1.0, 1.0]),
+    ("Cyan", [0.0, 0.90, 1.0]),
+    ("Neon Pink", [1.0, 0.18, 0.58]),
+    ("Lime", [0.0, 1.0, 0.53]),
+    ("Violet", [0.68, 0.35, 1.0]),
+    ("Gold", [1.0, 0.78, 0.15]),
+    ("Red", [1.0, 0.24, 0.24]),
+    ("White", [1.0, 1.0, 1.0]),
 ];
 
 struct CursorApp {
@@ -60,7 +60,7 @@ impl Default for CursorApp {
             preview_textures: Vec::new(),
             anim_elapsed: 0.0,
             last_time: None,
-            status_text: "Готово. Выберите стиль и нажмите «Применить курсор».".into(),
+            status_text: "Ready. Pick a style and click \"Apply Cursor\".".into(),
             status_is_error: false,
         }
     }
@@ -126,15 +126,15 @@ impl CursorApp {
         let temp_path = env::temp_dir().join(format!("cursor_rs_gui_active.{ext}"));
         let bytes = self.encode_current_cursor();
         if let Err(e) = fs::write(&temp_path, bytes) {
-            self.set_err(format!("Не удалось создать временный файл: {e}"));
+            self.set_err(format!("Failed to write temporary cursor file: {e}"));
             return;
         }
         match winapi::apply_cursor_file(&temp_path, self.all_roles) {
             Ok(()) => self.set_ok(format!(
-                "Курсор применён ({}×{}, .{ext}{})!",
+                "Cursor applied ({}x{}, .{ext}{})!",
                 self.size,
                 self.size,
-                if self.all_roles { ", все роли" } else { "" }
+                if self.all_roles { ", all roles" } else { "" }
             )),
             Err(e) => self.set_err(e),
         }
@@ -142,7 +142,7 @@ impl CursorApp {
 
     fn restore_default(&mut self) {
         match winapi::restore_system_cursors() {
-            Ok(()) => self.set_ok("Стандартный курсор Windows восстановлен."),
+            Ok(()) => self.set_ok("Default Windows system cursor restored."),
             Err(e) => self.set_err(e),
         }
     }
@@ -161,8 +161,8 @@ impl CursorApp {
         };
         let bytes = self.encode_current_cursor();
         match fs::write(&path, bytes) {
-            Ok(()) => self.set_ok(format!("Сохранено в: {}", path.display())),
-            Err(e) => self.set_err(format!("Ошибка записи файла: {e}")),
+            Ok(()) => self.set_ok(format!("Saved to: {}", path.display())),
+            Err(e) => self.set_err(format!("Failed to save file: {e}")),
         }
     }
 
@@ -171,7 +171,7 @@ impl CursorApp {
             return;
         };
         match winapi::apply_cursor_file(&path, self.all_roles) {
-            Ok(()) => self.set_ok(format!("Применён файл: {}", path.display())),
+            Ok(()) => self.set_ok(format!("Applied file: {}", path.display())),
             Err(e) => self.set_err(e),
         }
     }
@@ -223,7 +223,7 @@ impl eframe::App for CursorApp {
 
                 ui.columns(2, |cols| {
                     let apply_btn = egui::Button::new(
-                        RichText::new("Применить курсор")
+                        RichText::new("Apply Cursor")
                             .strong()
                             .size(16.0)
                             .color(Color32::from_rgb(10, 16, 24)),
@@ -236,7 +236,7 @@ impl eframe::App for CursorApp {
                     }
 
                     let restore_btn = egui::Button::new(
-                        RichText::new("Вернуть стандартный")
+                        RichText::new("Restore Default")
                             .strong()
                             .size(15.0)
                             .color(Color32::WHITE),
@@ -250,13 +250,13 @@ impl eframe::App for CursorApp {
                 });
 
                 ui.columns(2, |cols| {
-                    let save_btn = egui::Button::new("Сохранить в файл (.cur / .ani)...")
+                    let save_btn = egui::Button::new("Save to File (.cur / .ani)...")
                         .min_size(Vec2::new(cols[0].available_width(), 32.0));
                     if cols[0].add(save_btn).clicked() {
                         self.save_to_file();
                     }
 
-                    let open_btn = egui::Button::new("Загрузить свой .cur / .ani...")
+                    let open_btn = egui::Button::new("Load Custom .cur / .ani...")
                         .min_size(Vec2::new(cols[1].available_width(), 32.0));
                     if cols[1].add(open_btn).clicked() {
                         self.open_and_apply_file();
@@ -293,17 +293,17 @@ impl eframe::App for CursorApp {
 
             // Quick 1-click presets
             ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new("Пресеты:").strong());
-                if ui.button("Кибер-циан").clicked() {
+                ui.label(RichText::new("Presets:").strong());
+                if ui.button("Cyber Cyan").clicked() {
                     self.apply_preset(CursorStyle::Neon, [0.0, 0.90, 1.0], 48, true);
                 }
-                if ui.button("Неон-розовый").clicked() {
+                if ui.button("Neon Pink").clicked() {
                     self.apply_preset(CursorStyle::Modern, [1.0, 0.18, 0.58], 48, false);
                 }
-                if ui.button("Лайм-прицел").clicked() {
+                if ui.button("Lime Crosshair").clicked() {
                     self.apply_preset(CursorStyle::Crosshair, [0.0, 1.0, 0.53], 48, true);
                 }
-                if ui.button("Золотое кольцо").clicked() {
+                if ui.button("Golden Ring").clicked() {
                     self.apply_preset(CursorStyle::Ring, [1.0, 0.78, 0.15], 48, true);
                 }
             });
@@ -350,16 +350,16 @@ impl eframe::App for CursorApp {
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
                         let bg_label = if self.light_preview_bg {
-                            "Фон: светлый"
+                            "BG: Light"
                         } else {
-                            "Фон: тёмный"
+                            "BG: Dark"
                         };
                         if ui.button(bg_label).clicked() {
                             self.light_preview_bg = !self.light_preview_bg;
                         }
                         let fmt = if self.animated { ".ani" } else { ".cur" };
                         ui.label(
-                            RichText::new(format!("{}×{} px • {fmt}", self.size, self.size))
+                            RichText::new(format!("{}x{} px • {fmt}", self.size, self.size))
                                 .color(Color32::from_gray(160)),
                         );
                     });
@@ -367,7 +367,7 @@ impl eframe::App for CursorApp {
 
                 // RIGHT: Style, Color, Size, Animation
                 cols[1].vertical(|ui| {
-                    ui.label(RichText::new("Стиль курсора").strong());
+                    ui.label(RichText::new("Cursor Style").strong());
                     ui.horizontal_wrapped(|ui| {
                         for (label, st) in [
                             ("Modern", CursorStyle::Modern),
@@ -383,7 +383,7 @@ impl eframe::App for CursorApp {
                     });
 
                     ui.add_space(4.0);
-                    ui.label(RichText::new("Цвет").strong());
+                    ui.label(RichText::new("Color").strong());
                     ui.horizontal_wrapped(|ui| {
                         if ui.color_edit_button_rgb(&mut self.color).changed() {
                             self.preview_dirty = true;
@@ -406,7 +406,7 @@ impl eframe::App for CursorApp {
 
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new("Размер:").strong());
+                        ui.label(RichText::new("Size:").strong());
                         for preset_sz in [32u32, 48, 64] {
                             if ui
                                 .selectable_label(self.size == preset_sz, format!("{preset_sz}"))
@@ -420,7 +420,7 @@ impl eframe::App for CursorApp {
 
                     ui.add_space(4.0);
                     if ui
-                        .checkbox(&mut self.animated, "Анимация (.ani)")
+                        .checkbox(&mut self.animated, "Animated (.ani)")
                         .changed()
                     {
                         self.preview_dirty = true;
@@ -428,16 +428,13 @@ impl eframe::App for CursorApp {
 
                     if self.animated {
                         ui.horizontal(|ui| {
-                            ui.label("Задержка кадра:");
-                            ui.add(egui::Slider::new(&mut self.jiffies, 1..=12).suffix(" / 60с"));
+                            ui.label("Frame delay:");
+                            ui.add(egui::Slider::new(&mut self.jiffies, 1..=12).suffix(" / 60s"));
                         });
                     }
 
-                    ui.checkbox(&mut self.all_roles, "Заменить все роли курсора");
-                    ui.checkbox(
-                        &mut self.restore_on_exit,
-                        "Вернуть стандартный при закрытии",
-                    );
+                    ui.checkbox(&mut self.all_roles, "Replace all cursor roles");
+                    ui.checkbox(&mut self.restore_on_exit, "Restore default on exit");
                 });
             });
         });
@@ -449,7 +446,7 @@ pub fn run_gui() -> Result<(), String> {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([560.0, 500.0])
             .with_min_inner_size([500.0, 460.0])
-            .with_title("Cursor Studio — Редактор курсора Windows"),
+            .with_title("Cursor Studio — Windows Cursor Editor"),
         ..Default::default()
     };
 
@@ -458,5 +455,5 @@ pub fn run_gui() -> Result<(), String> {
         options,
         Box::new(|_cc| Ok(Box::new(CursorApp::default()))),
     )
-    .map_err(|e| format!("Не удалось запустить GUI: {e}"))
+    .map_err(|e| format!("Failed to launch GUI: {e}"))
 }

@@ -20,7 +20,7 @@ impl CursorStyle {
             "crosshair" | "cross" => Ok(Self::Crosshair),
             "ring" | "circle" => Ok(Self::Ring),
             _ => Err(format!(
-                "Неизвестный стиль '{s}'. Доступные стили: modern, neon, crosshair, ring"
+                "Unknown style '{s}'. Available styles: modern, neon, crosshair, ring"
             )),
         }
     }
@@ -38,15 +38,15 @@ impl Rgb {
         let trimmed = hex.strip_prefix('#').unwrap_or(hex);
         if trimmed.len() != 6 {
             return Err(format!(
-                "Неверный формат цвета '{hex}'. Ожидается HEX вида #00E5FF"
+                "Invalid color format '{hex}'. Expected HEX like #00E5FF"
             ));
         }
         let r = u8::from_str_radix(&trimmed[0..2], 16)
-            .map_err(|_| format!("Неверный HEX-цвет '{hex}'"))?;
+            .map_err(|_| format!("Invalid HEX color '{hex}'"))?;
         let g = u8::from_str_radix(&trimmed[2..4], 16)
-            .map_err(|_| format!("Неверный HEX-цвет '{hex}'"))?;
+            .map_err(|_| format!("Invalid HEX color '{hex}'"))?;
         let b = u8::from_str_radix(&trimmed[4..6], 16)
-            .map_err(|_| format!("Неверный HEX-цвет '{hex}'"))?;
+            .map_err(|_| format!("Invalid HEX color '{hex}'"))?;
         Ok(Self {
             r: r as f32 / 255.0,
             g: g as f32 / 255.0,

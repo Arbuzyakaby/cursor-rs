@@ -40,7 +40,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(msg) => {
-            eprintln!("Ошибка: {msg}");
+            eprintln!("Error: {msg}");
             ExitCode::FAILURE
         }
     }
@@ -63,11 +63,11 @@ fn run() -> Result<(), String> {
         "apply" => cmd_apply(&args[1..]),
         "restore" => {
             winapi::restore_system_cursors()?;
-            println!("Системный курсор Windows успешно восстановлен.");
+            println!("Default Windows system cursor restored.");
             Ok(())
         }
         other => Err(format!(
-            "Неизвестная команда '{other}'. Запустите `cursor-rs --help` для справки."
+            "Unknown command '{other}'. Run `cursor-rs --help` for usage."
         )),
     }
 }
@@ -81,14 +81,14 @@ fn cmd_set(args: &[String]) -> Result<(), String> {
 
     winapi::apply_cursor_file(&temp_path, all_roles)?;
     println!(
-        "Курсор применён (стиль: {:?}, размер: {}x{}, формат: .{ext}).",
+        "Cursor applied (style: {:?}, size: {}x{}, format: .{ext}).",
         cfg.style, cfg.size, cfg.size
     );
 
     if persist {
         println!(
-            "Режим --persist: курсор останется активным после выхода.\n\
-             Чтобы вернуть стандартный курсор, выполните: cursor-rs restore"
+            "Persist mode: cursor will remain active after exit.\n\
+             Run `cursor-rs restore` anytime to revert to the default Windows cursor."
         );
     } else {
         wait_and_restore()?;
@@ -105,7 +105,7 @@ fn cmd_generate(args: &[String]) -> Result<(), String> {
 
     write_generated_cursor(&cfg, &path)?;
     println!(
-        "Сгенерирован файл курсора: {} ({}x{}, .{ext})",
+        "Generated cursor file: {} ({}x{}, .{ext})",
         path.display(),
         cfg.size,
         cfg.size
@@ -126,23 +126,23 @@ fn cmd_apply(args: &[String]) -> Result<(), String> {
                 print_help();
                 return Ok(());
             }
-            s if s.starts_with('-') => return Err(format!("Неизвестный флаг '{s}'")),
+            s if s.starts_with('-') => return Err(format!("Unknown flag '{s}'")),
             s => {
                 if file_path.is_none() {
                     file_path = Some(PathBuf::from(s));
                 } else {
-                    return Err(format!("Лишний аргумент '{s}'"));
+                    return Err(format!("Unexpected argument '{s}'"));
                 }
             }
         }
     }
 
-    let path = file_path.ok_or("Укажите путь к файлу .cur или .ani: cursor-rs apply <файл>")?;
+    let path = file_path.ok_or("Specify a .cur or .ani file: cursor-rs apply <file>")?;
     winapi::apply_cursor_file(&path, all_roles)?;
-    println!("Применён курсор из файла: {}", path.display());
+    println!("Applied cursor from file: {}", path.display());
 
     if persist {
-        println!("Чтобы вернуть стандартный курсор, выполните: cursor-rs restore");
+        println!("Run `cursor-rs restore` anytime to revert to the default Windows cursor.");
     } else {
         wait_and_restore()?;
     }
@@ -160,19 +160,19 @@ fn write_generated_cursor(cfg: &GenConfig, path: &Path) -> Result<(), String> {
     };
 
     fs::write(path, bytes)
-        .map_err(|e| format!("Не удалось записать файл '{}': {e}", path.display()))
+        .map_err(|e| format!("Failed to write file '{}': {e}", path.display()))
 }
 
 fn wait_and_restore() -> Result<(), String> {
     winapi::install_ctrlc_restore_handler();
-    print!("Нажмите Enter (или Ctrl+C), чтобы вернуть стандартный курсор Windows... ");
+    print!("Press Enter (or Ctrl+C) to restore the default Windows cursor... ");
     let _ = io::stdout().flush();
 
     let mut line = String::new();
     let _ = io::stdin().read_line(&mut line);
 
     winapi::restore_system_cursors()?;
-    println!("Стандартный курсор восстановлен.");
+    println!("Default system cursor restored.");
     Ok(())
 }
 
@@ -187,57 +187,57 @@ fn parse_gen_options(args: &[String]) -> Result<(GenConfig, bool, bool, Option<P
         match args[i].as_str() {
             "--style" | "-s" => {
                 i += 1;
-                let val = args.get(i).ok_or("Ожидалось значение после --style")?;
+                let val = args.get(i).ok_or("Expected a value after --style")?;
                 cfg.style = CursorStyle::parse(val)?;
             }
             "--color" | "-c" => {
                 i += 1;
-                let val = args.get(i).ok_or("Ожидалось значение после --color")?;
+                let val = args.get(i).ok_or("Expected a value after --color")?;
                 cfg.color = Rgb::from_hex(val)?;
             }
             "--size" => {
                 i += 1;
-                let val = args.get(i).ok_or("Ожидалось значение после --size")?;
+                let val = args.get(i).ok_or("Expected a value after --size")?;
                 let size: u32 = val
                     .parse()
-                    .map_err(|_| format!("Неверный размер '{val}'"))?;
+                    .map_err(|_| format!("Invalid size '{val}'"))?;
                 if !(16..=128).contains(&size) {
-                    return Err("Размер должен быть от 16 до 128 пикселей".into());
+                    return Err("Size must be between 16 and 128 pixels".into());
                 }
                 cfg.size = size;
             }
             "--animated" | "-a" => cfg.animated = true,
             "--frames" => {
                 i += 1;
-                let val = args.get(i).ok_or("Ожидалось значение после --frames")?;
+                let val = args.get(i).ok_or("Expected a value after --frames")?;
                 let frames: usize = val
                     .parse()
-                    .map_err(|_| format!("Неверное число кадров '{val}'"))?;
+                    .map_err(|_| format!("Invalid frame count '{val}'"))?;
                 if !(2..=120).contains(&frames) {
-                    return Err("Количество кадров должно быть от 2 до 120".into());
+                    return Err("Frame count must be between 2 and 120".into());
                 }
                 cfg.frames = frames;
                 cfg.animated = true;
             }
             "--jiffies" => {
                 i += 1;
-                let val = args.get(i).ok_or("Ожидалось значение после --jiffies")?;
+                let val = args.get(i).ok_or("Expected a value after --jiffies")?;
                 let jiffies: u32 = val
                     .parse()
-                    .map_err(|_| format!("Неверное значение jiffies '{val}'"))?;
+                    .map_err(|_| format!("Invalid jiffies value '{val}'"))?;
                 if !(1..=60).contains(&jiffies) {
-                    return Err("jiffies должно быть от 1 до 60 (1 jiffy = 1/60 сек)".into());
+                    return Err("jiffies must be between 1 and 60 (1 jiffy = 1/60 sec)".into());
                 }
                 cfg.jiffies = jiffies;
             }
             "--out" | "-o" => {
                 i += 1;
-                let val = args.get(i).ok_or("Ожидался путь после --out")?;
+                let val = args.get(i).ok_or("Expected a path after --out")?;
                 output = Some(PathBuf::from(val));
             }
             "--persist" => persist = true,
             "--all" => all_roles = true,
-            other => return Err(format!("Неизвестный аргумент '{other}'")),
+            other => return Err(format!("Unknown argument '{other}'")),
         }
         i += 1;
     }
@@ -248,28 +248,29 @@ fn parse_gen_options(args: &[String]) -> Result<(GenConfig, bool, bool, Option<P
 fn print_help() {
     println!(
         "\
-cursor-rs — процедурный генератор (.cur / .ani) и замена системного курсора Windows
+cursor-rs — procedural Windows cursor (.cur / .ani) generator and system cursor applier
 
-КОМАНДЫ:
-  set [ОПЦИИ]           Сгенерировать и сразу применить курсор (по Enter/Ctrl+C вернёт исходный)
-  generate [ОПЦИИ]      Сохранить сгенерированный курсор в файл .cur или .ani
-  apply <ФАЙЛ> [ФЛАГИ]  Применить существующий .cur или .ani файл через WinAPI
-  restore               Мгновенно вернуть стандартный системный курсор Windows
+COMMANDS:
+  gui                   Launch the Cursor Studio GUI (default when run with no arguments)
+  set [OPTIONS]         Generate and apply a cursor (restores on Enter/Ctrl+C unless --persist)
+  generate [OPTIONS]    Save a generated cursor to a .cur or .ani file
+  apply <FILE> [FLAGS]  Apply an existing .cur or .ani file via WinAPI
+  restore               Immediately restore the default Windows system cursor
 
-ОПЦИИ ГЕНЕРАЦИИ:
-  -s, --style <СТИЛЬ>   modern | neon | crosshair | ring (по умолчанию: modern)
-  -c, --color <#RRGGBB> Акцентный цвет в HEX (по умолчанию: #00E5FF)
-      --size <PX>       Размер курсора от 16 до 128 (по умолчанию: 48)
-  -a, --animated        Создать анимированный .ani курсор
-      --frames <N>      Число кадров анимации (2..120, по умолчанию: 24)
-      --jiffies <N>     Длительность кадра в 1/60 сек (по умолчанию: 3)
-  -o, --out <ПУТЬ>      Путь сохранения для команды generate
+GENERATION OPTIONS:
+  -s, --style <STYLE>   modern | neon | crosshair | ring (default: modern)
+  -c, --color <#RRGGBB> Accent color in HEX (default: #00E5FF)
+      --size <PX>       Cursor size from 16 to 128 (default: 48)
+  -a, --animated        Generate an animated .ani cursor
+      --frames <N>      Animation frame count (2..120, default: 24)
+      --jiffies <N>     Frame duration in 1/60s ticks (default: 3)
+  -o, --out <PATH>      Output file path for `generate`
 
-ФЛАГИ ПРИМЕНЕНИЯ (set / apply):
-      --persist         Не восстанавливать курсор при выходе из программы
-      --all             Заменить все стандартные роли курсора (а не только обычную стрелку)
+APPLY FLAGS (set / apply):
+      --persist         Keep the cursor active after exiting
+      --all             Replace all standard cursor roles (not only the normal pointer)
 
-ПРИМЕРЫ:
+EXAMPLES:
   cursor-rs set --style neon --color #FF2E93 --animated
   cursor-rs generate --style ring --color #00FF88 --animated --out ring.ani
   cursor-rs apply ring.ani --persist
