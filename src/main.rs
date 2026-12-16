@@ -3,6 +3,7 @@
 mod format;
 mod gui;
 mod render;
+mod theme;
 mod winapi;
 
 use std::env;
@@ -258,7 +259,7 @@ COMMANDS:
   restore               Immediately restore the default Windows system cursor
 
 GENERATION OPTIONS:
-  -s, --style <STYLE>   modern | neon | crosshair | ring (default: modern)
+  -s, --style <STYLE>   fluent | modern | neon | katana | crosshair | ring | diamond | orb (default: modern)
   -c, --color <#RRGGBB> Accent color in HEX (default: #00E5FF)
       --size <PX>       Cursor size from 16 to 128 (default: 48)
   -a, --animated        Generate an animated .ani cursor
